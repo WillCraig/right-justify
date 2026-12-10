@@ -1,46 +1,189 @@
 {
   "name": "right-justify",
   "displayName": "Right Justify",
-  "description": "Right align your code!",
-  "version": "0.0.1",
-  "engines": {
-    "vscode": "^1.74.0"
-  },
+  "description": "Right-justify, center, and fully justify text to a configurable column, by line or selection.",
+  "version": "0.2.0",
+  "license": "MIT",
   "publisher": "willcraig",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/WillCraig/right-justify.git"
+  },
   "categories": [
     "Other"
   ],
-  "activationEvents": [
-    "onCommand:right-justify.rj_document"
+  "keywords": [
+    "justify",
+    "right justify",
+    "align",
+    "format",
+    "plaintext",
+    "markdown"
   ],
-  "main": "./out/extension.js",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "activationEvents": [
+    "onCommand:right-justify.rightJustify",
+    "onCommand:right-justify.center",
+    "onCommand:right-justify.fullJustify",
+    "onCommand:right-justify.removeJustification",
+    "onCommand:right-justify.rj_document",
+    "onLanguage:plaintext",
+    "onLanguage:markdown"
+  ],
+  "main": "./dist/extension.js",
   "contributes": {
     "commands": [
       {
+        "command": "right-justify.rightJustify",
+        "category": "Right Justify",
+        "title": "Right Justify"
+      },
+      {
+        "command": "right-justify.center",
+        "category": "Right Justify",
+        "title": "Center"
+      },
+      {
+        "command": "right-justify.fullJustify",
+        "category": "Right Justify",
+        "title": "Full Justify"
+      },
+      {
+        "command": "right-justify.removeJustification",
+        "category": "Right Justify",
+        "title": "Remove Justification"
+      },
+      {
         "command": "right-justify.rj_document",
+        "category": "Right Justify",
         "title": "Right Justify Document"
       }
-    ]
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "right-justify.rightJustify",
+          "group": "right-justify@1",
+          "when": "editorTextFocus"
+        },
+        {
+          "command": "right-justify.center",
+          "group": "right-justify@2",
+          "when": "editorTextFocus"
+        },
+        {
+          "command": "right-justify.fullJustify",
+          "group": "right-justify@3",
+          "when": "editorTextFocus"
+        },
+        {
+          "command": "right-justify.removeJustification",
+          "group": "right-justify@4",
+          "when": "editorTextFocus"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "right-justify.rightJustify",
+          "when": "editorTextFocus"
+        },
+        {
+          "command": "right-justify.center",
+          "when": "editorTextFocus"
+        },
+        {
+          "command": "right-justify.fullJustify",
+          "when": "editorTextFocus"
+        },
+        {
+          "command": "right-justify.removeJustification",
+          "when": "editorTextFocus"
+        },
+        {
+          "command": "right-justify.rj_document",
+          "when": "editorTextFocus"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "right-justify.rightJustify",
+        "key": "ctrl+alt+r",
+        "mac": "cmd+alt+r",
+        "when": "editorTextFocus && !editorReadonly"
+      },
+      {
+        "command": "right-justify.center",
+        "key": "ctrl+alt+c",
+        "mac": "cmd+alt+c",
+        "when": "editorTextFocus && !editorReadonly"
+      },
+      {
+        "command": "right-justify.fullJustify",
+        "key": "ctrl+alt+f",
+        "mac": "cmd+alt+f",
+        "when": "editorTextFocus && !editorReadonly"
+      },
+      {
+        "command": "right-justify.removeJustification",
+        "key": "ctrl+alt+shift+r",
+        "mac": "cmd+alt+shift+r",
+        "when": "editorTextFocus && !editorReadonly"
+      }
+    ],
+    "configuration": {
+      "title": "Right Justify",
+      "properties": {
+        "rightJustify.column": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "description": "Column to justify to. 0 means auto: use the first editor ruler (editor.rulers), else editor.wordWrapColumn, else 80."
+        },
+        "rightJustify.skipOverlongLines": {
+          "type": "boolean",
+          "default": true,
+          "description": "Leave lines longer than the justification column unchanged."
+        },
+        "rightJustify.justifyOnEnter": {
+          "type": "boolean",
+          "default": false,
+          "description": "In plaintext and markdown files, right-justify the current line when you press Enter."
+        }
+      }
+    }
   },
   "scripts": {
-    "vscode:prepublish": "npm run compile",
+    "vscode:prepublish": "npm run bundle",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
-    "pretest": "npm run compile && npm run lint",
-    "lint": "eslint src --ext ts",
-    "test": "node ./out/test/runTest.js"
+    "bundle": "esbuild ./src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --minify",
+    "build": "npm run compile && npm run bundle",
+    "lint": "eslint .",
+    "test:unit": "npm run compile && mocha \"out/test/unit/**/*.test.js\" --ui tdd --timeout 10000",
+    "test:integration": "npm run build && vscode-test",
+    "test": "npm run test:unit && npm run test:integration",
+    "package": "npm run bundle && vsce package"
   },
   "devDependencies": {
-    "@types/glob": "^8.0.0",
-    "@types/mocha": "^10.0.1",
-    "@types/node": "16.x",
-    "@types/vscode": "^1.74.0",
-    "@typescript-eslint/eslint-plugin": "^5.45.0",
-    "@typescript-eslint/parser": "^5.45.0",
-    "@vscode/test-electron": "^2.2.0",
-    "eslint": "^8.28.0",
-    "glob": "^8.0.3",
-    "mocha": "^10.1.0",
-    "typescript": "^4.9.3"
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^20.19.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/test-cli": "^0.0.16",
+    "@vscode/test-electron": "^2.5.0",
+    "@vscode/vsce": "^4.0.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "mocha": "^12.0.3",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0"
+  },
+  "overrides": {
+    "diff": "^9.0.0",
+    "glob": "^15.0.3",
+    "minimatch": "^11.0.12",
+    "serialize-javascript": "^7.1.5"
   }
 }

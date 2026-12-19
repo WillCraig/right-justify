@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 
+import { isEnterNewlineInsertion } from './enter';
 import { justifyLine, resolveColumn, type JustifyOperation, type Ruler } from './justify';
 
 export const COMMANDS = {
@@ -115,7 +116,7 @@ export function activate(context: vscode.ExtensionContext): void {
       }
       const lineNumbers = new Set<number>();
       for (const change of event.contentChanges) {
-        if (change.rangeLength === 0 && /^\r\n|^\n|^\r/.test(change.text)) {
+        if (change.rangeLength === 0 && isEnterNewlineInsertion(change.text)) {
           lineNumbers.add(change.range.start.line);
         }
       }

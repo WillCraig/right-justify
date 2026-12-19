@@ -148,6 +148,19 @@ suite('Right Justify integration', () => {
     );
   });
 
+  test('justify-on-Enter ignores a pasted multi-line insert starting with a newline', async () => {
+    await vscode.workspace
+      .getConfiguration('rightJustify')
+      .update('justifyOnEnter', true, vscode.ConfigurationTarget.Global);
+    const editor = await openEditor('hello', 'plaintext');
+    editor.selection = new vscode.Selection(new vscode.Position(0, 5), new vscode.Position(0, 5));
+    await editor.edit((builder) => {
+      builder.insert(new vscode.Position(0, 5), '\nsecond line');
+    });
+    await delay(300);
+    assert.strictEqual(editor.document.getText(), 'hello\nsecond line');
+  });
+
   test('justify-on-Enter does nothing by default', async () => {
     const editor = await openEditor('hello', 'plaintext');
     editor.selection = new vscode.Selection(new vscode.Position(0, 5), new vscode.Position(0, 5));

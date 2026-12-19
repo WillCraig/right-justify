@@ -26,21 +26,25 @@ export function visualLength(text: string, tabSize: number = DEFAULT_TAB_SIZE, s
   return column - startColumn;
 }
 
+/** An `editor.rulers` entry: either a numeric column or an object with a `column`. */
+export type Ruler = number | { column?: number };
+
 /**
  * Pick the justification column: an explicit setting (>0) wins, then the
  * first editor ruler, then `editor.wordWrapColumn`, else 80.
  */
 export function resolveColumn(input: {
   setting?: number;
-  rulers?: readonly { column?: number }[];
+  rulers?: readonly Ruler[];
   wordWrapColumn?: number;
 }): number {
   if (input.setting !== undefined && input.setting > 0) {
     return Math.floor(input.setting);
   }
   for (const ruler of input.rulers ?? []) {
-    if (ruler.column !== undefined && ruler.column > 0) {
-      return Math.floor(ruler.column);
+    const column = typeof ruler === 'number' ? ruler : ruler?.column;
+    if (typeof column === 'number' && Number.isFinite(column) && column > 0) {
+      return Math.floor(column);
     }
   }
   if (input.wordWrapColumn !== undefined && input.wordWrapColumn > 0) {

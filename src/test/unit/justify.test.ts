@@ -114,6 +114,21 @@ suite('resolveColumn', () => {
     assert.strictEqual(resolveColumn({ rulers: [{}, { column: 72 }], wordWrapColumn: 60 }), 72);
   });
 
+  test('numeric ruler resolves and is floored', () => {
+    assert.strictEqual(resolveColumn({ setting: 0, rulers: [100] }), 100);
+    assert.strictEqual(resolveColumn({ rulers: [100.9] }), 100);
+  });
+
+  test('mixed numeric and object rulers keep first-valid order', () => {
+    assert.strictEqual(resolveColumn({ rulers: [{ column: 90 }, 100] }), 90);
+    assert.strictEqual(resolveColumn({ rulers: [0, 100, { column: 72 }] }), 100);
+    assert.strictEqual(resolveColumn({ rulers: [{}, 0, { column: 72 }, 100] }), 72);
+  });
+
+  test('numeric ruler beats wordWrapColumn', () => {
+    assert.strictEqual(resolveColumn({ setting: 0, rulers: [100], wordWrapColumn: 60 }), 100);
+  });
+
   test('wordWrapColumn wins over the default', () => {
     assert.strictEqual(resolveColumn({ setting: 0, rulers: [], wordWrapColumn: 60 }), 60);
   });
@@ -121,6 +136,13 @@ suite('resolveColumn', () => {
   test('falls back to 80', () => {
     assert.strictEqual(resolveColumn({}), 80);
     assert.strictEqual(resolveColumn({ setting: 0, rulers: [{ column: 0 }], wordWrapColumn: 0 }), 80);
+  });
+
+  test('invalid numeric and object rulers are skipped before falling back to 80', () => {
+    assert.strictEqual(
+      resolveColumn({ setting: 0, rulers: [0, -10, Number.NaN, Infinity, {}, { column: 0 }, { column: -3 }] }),
+      80,
+    );
   });
 });
 

@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 
-import { justifyLine, resolveColumn, type JustifyOperation } from './justify';
+import { justifyLine, resolveColumn, type JustifyOperation, type Ruler } from './justify';
 
 export const COMMANDS = {
   right: 'right-justify.rightJustify',
@@ -10,10 +10,6 @@ export const COMMANDS = {
   /** Legacy ID from 0.0.1; kept working so existing keybindings keep working. */
   legacyRightDocument: 'right-justify.rj_document',
 } as const;
-
-interface Ruler {
-  column?: number;
-}
 
 function getTabSize(editor: vscode.TextEditor): number {
   const tabSize = editor.options.tabSize;
@@ -29,7 +25,7 @@ export function resolveEditorColumn(editor: vscode.TextEditor): number {
   const editorConfig = vscode.workspace.getConfiguration('editor', editor.document.uri);
   return resolveColumn({
     setting: config.get<number>('column', 0),
-    rulers: editorConfig.get<Ruler[]>('rulers', []),
+    rulers: editorConfig.get<readonly Ruler[]>('rulers', []),
     wordWrapColumn: editorConfig.get<number>('wordWrapColumn', 0) || undefined,
   });
 }
